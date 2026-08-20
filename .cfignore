@@ -1,0 +1,18 @@
+# Exclude dependencies and large files from Wrangler asset uploads
+# This prevents node_modules and other large binaries from being packaged as assets.
+
+# Exclude all node modules (installed during CI)
+node_modules/
+
+# Explicitly exclude workerd binary if present
+node_modules/workerd/
+node_modules/workerd/**
+
+# Common files we don't want uploaded
+*.log
+.env
+.vscode/
+.DS_Store
+
+# Keep dist/ (build output) - do NOT exclude it here
+# dist/

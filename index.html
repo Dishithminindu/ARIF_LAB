@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARIF-LAB INVENTORY - Laboratory Inventory Search System</title>
+    <meta name="description" content="ARIF-LAB INVENTORY - Laboratory inventory search system for finding Chemicals, Glassware, and Equipment." />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
+    <!-- Open Graph Meta -->
+    <meta property="og:title" content="ARIF-LAB INVENTORY - Laboratory Inventory Search System" />
+    <meta property="og:description" content="Search laboratory chemicals, formulas, quantities, and storage locations across 8 blocks." />
+    <meta property="og:type" content="website" />
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Site Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <!-- Logo & Brand -->
+        <div class="brand-wrapper">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/>
+              <path d="M8.5 2h7"/>
+              <path d="M7 16h10"/>
+            </svg>
+            <span class="status-dot"></span>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>ARIF-LAB</span>
+              <span class="accent">INVENTORY</span>
+              <span class="brand-badge">v2.0 Inventory</span>
+            </div>
+            <p class="brand-subtitle">Laboratory Chemicals, Glassware &amp; Equipment Inventory Database</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="header-controls">
+          <!-- View Switcher -->
+          <div class="view-switcher">
+            <button type="button" id="btn-view-grid" class="view-btn active" title="Card Grid View">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Cards</span>
+            </button>
+            <button type="button" id="btn-view-table" class="view-btn" title="Dense Table View">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+              <span>Table</span>
+            </button>
+          </div>
+
+          <!-- Export Button -->
+          <button type="button" id="btn-open-export" class="btn-header" title="Export Inventory (CSV / JSON / Print)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Export</span>
+          </button>
+
+          <!-- Reset Filter Button (Active only when filtered) -->
+          <button type="button" id="header-reset-btn" class="btn-header btn-reset btn-reset-filters" style="display: none;" title="Reset All Filters">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Reset</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button type="button" id="theme-toggle-btn" class="btn-icon-toggle" title="Toggle Theme" aria-label="Toggle dark mode">
+            <!-- Icon injected by JS -->
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container main-content">
+      
+      <!-- Primary Search Section -->
+      <section class="search-section">
+        <!-- Category Filter Pills -->
+        <div class="category-pills" id="category-pills-container">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Main Thick Search Input Box -->
+        <div class="search-box-wrapper">
+          <div class="search-box-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+          <input
+            id="main-chemical-search-input"
+            class="main-search-input"
+            type="text"
+            placeholder="Search by chemical name, formula (e.g. NaCl, AgNO3), Item #, location, or notes..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <div class="search-actions">
+            <button type="button" id="btn-clear-search" class="btn-clear-search" style="display: none;" title="Clear search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <kbd class="kbd-shortcut" title="Press / to focus search">/</kbd>
+          </div>
+        </div>
+
+        <!-- Popular Suggestions Chips -->
+        <div class="quick-chips-wrapper" id="popular-chips-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- Stats Metrics Dashboard -->
+      <section class="stats-dashboard">
+        <div class="stats-grid">
+          <!-- Stat 1: Total Items -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Total Database</span>
+              <div class="stat-icon teal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+              </div>
+            </div>
+            <div class="stat-body">
+              <span class="stat-number" id="stat-total-count">0</span>
+              <span class="stat-unit">Items</span>
+            </div>
+            <p class="stat-footer">100% verified inventory catalog</p>
+          </div>
+
+          <!-- Stat 2: Storage Blocks -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Storage Locations</span>
+              <div class="stat-icon blue">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l6 3.43a2 2 0 0 0 2.06 0l6-3.43a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L12 9.5l-9.03 3.42Z"/><path d="m12 9.5 9.03-3.42A2 2 0 0 0 22 4.37V1.13a2 2 0 0 0-.97-1.71l-6-3.43a2 2 0 0 0-2.06 0l-6 3.43A2 2 0 0 0 6 1.13v3.24a2 2 0 0 0 .97 1.71L12 9.5Z"/><path d="M12 22.5V9.5"/></svg>
+              </div>
+            </div>
+            <div class="stat-body">
+              <span class="stat-number" id="stat-blocks-count">0</span>
+              <span class="stat-unit">Locations</span>
+            </div>
+            <p class="stat-footer">Blocks 1–8 &amp; Cupboards</p>
+          </div>
+
+          <!-- Stat 3: AR Grade -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">AR / Pure Grade</span>
+              <div class="stat-icon purple">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              </div>
+            </div>
+            <div class="stat-body">
+              <span class="stat-number" id="stat-ar-count">0</span>
+              <span class="stat-unit">High Purity</span>
+            </div>
+            <p class="stat-footer">Analytical &amp; GR standards</p>
+          </div>
+
+          <!-- Stat 4: Specified Quantity -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">Specified Stock</span>
+              <div class="stat-icon emerald">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+            </div>
+            <div class="stat-body">
+              <span class="stat-number" id="stat-qty-count">0</span>
+              <span class="stat-unit">Bottles</span>
+            </div>
+            <p class="stat-footer">With volume / weight logged</p>
+          </div>
+        </div>
+
+        <!-- Horizontal Block Quick Strip -->
+        <div class="block-strip" id="block-strip-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- Advanced Filter & Sort Bar -->
+      <section class="filter-bar">
+        <!-- Left Filters -->
+        <div class="filter-left">
+          <div class="filter-group">
+            <label class="filter-label" for="filter-block-select">Block:</label>
+            <select id="filter-block-select" class="filter-select">
+              <option value="">All Storage Blocks</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="filter-grade-select">Grade:</label>
+            <select id="filter-grade-select" class="filter-select">
+              <option value="">All Grades / Types</option>
+              <option value="AR">AR (Analytical Reagent)</option>
+              <option value="Extra Pure">Extra Pure</option>
+              <option value="GR">GR (Guaranteed Reagent)</option>
+              <option value="Pure">Pure / Standard</option>
+              <option value="Practical">Practical / Indicator</option>
+              <option value="Polymer">Polymer Grade</option>
+              <option value="Metal">Elemental / Metal</option>
+              <option value="Borosilicate">Borosilicate Glass</option>
+              <option value="Class A">Class A Volumetric</option>
+            </select>
+          </div>
+
+          <!-- Specified Stock Toggle -->
+          <button type="button" id="btn-toggle-quantity" class="btn-checkbox-toggle">
+            <div class="checkbox-box">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span>Specified Stock Only</span>
+          </button>
+        </div>
+
+        <!-- Right Sorting & Page Size -->
+        <div class="filter-right">
+          <div class="filter-group">
+            <label class="filter-label" for="filter-sort-select">Sort:</label>
+            <select id="filter-sort-select" class="filter-select">
+              <option value="itemNo-asc">Item Number (1 → End)</option>
+              <option value="itemNo-desc">Item Number (End → 1)</option>
+              <option value="name-asc">Name (A → Z)</option>
+              <option value="name-desc">Name (Z → A)</option>
+              <option value="formula-asc">Formula (A → Z)</option>
+              <option value="location-asc">Location / Block</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="filter-pagesize-select">Show:</label>
+            <select id="filter-pagesize-select" class="filter-select">
+              <option value="12">12 / page</option>
+              <option value="24" selected>24 / page</option>
+              <option value="48">48 / page</option>
+              <option value="96">96 / page</option>
+              <option value="300">All Items</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Count & Active Query Info -->
+      <div class="results-toolbar">
+        <div class="results-count-text" id="results-count-display">
+          Loading inventory catalog...
+        </div>
+      </div>
+
+      <!-- Main Results Display Area (Cards or Table) -->
+      <section id="items-view-container">
+        <!-- Rendered dynamically -->
+      </section>
+
+      <!-- Pagination -->
+      <nav id="pagination-container" class="pagination-wrapper" aria-label="Inventory Pagination">
+        <!-- Rendered dynamically -->
+      </nav>
+
+    </main>
+
+    <!-- Modals -->
+    <!-- Item Details Modal -->
+    <div id="item-modal-overlay" class="modal-overlay" style="display: none;">
+      <!-- Modal card rendered by JS -->
+    </div>
+
+    <!-- Export Modal -->
+    <div id="export-modal-overlay" class="modal-overlay" style="display: none;">
+      <div class="modal-card" style="max-width: 520px;">
+        <div class="modal-header">
+          <div class="modal-header-text">
+            <h3 class="modal-title">Export Laboratory Inventory</h3>
+            <p style="font-size: 0.75rem; color: #ccfbf1;">Download formatted dataset or print report</p>
+          </div>
+          <button type="button" class="btn-close-modal" id="btn-close-export-modal" title="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div>
+            <label class="attr-label" style="display: block; margin-bottom: 0.5rem;">Export Range</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <label style="display: flex; flex-direction: column; padding: 0.75rem; border: 1px solid var(--border-light); border-radius: 12px; cursor: pointer; background: var(--bg-subtle);">
+                <input type="radio" name="export-scope" value="filtered" checked style="margin-bottom: 0.25rem;" />
+                <span style="font-size: 0.75rem; font-weight: 600;">Filtered Selection</span>
+                <span id="export-count-filtered" style="font-size: 1.15rem; font-weight: 800; color: var(--teal-accent);">0 records</span>
+              </label>
+
+              <label style="display: flex; flex-direction: column; padding: 0.75rem; border: 1px solid var(--border-light); border-radius: 12px; cursor: pointer; background: var(--bg-subtle);">
+                <input type="radio" name="export-scope" value="all" style="margin-bottom: 0.25rem;" />
+                <span style="font-size: 0.75rem; font-weight: 600;">Full Database</span>
+                <span id="export-count-all" style="font-size: 1.15rem; font-weight: 800; color: var(--teal-accent);">301 records</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem;">
+            <button type="button" id="btn-export-csv" class="btn-header" style="padding: 0.75rem; font-size: 0.8125rem; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>Download Spreadsheet (CSV)</span>
+            </button>
+
+            <button type="button" id="btn-export-json" class="btn-header" style="padding: 0.75rem; font-size: 0.8125rem; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>Download Raw Data (JSON)</span>
+            </button>
+
+            <button type="button" id="btn-print-report" class="btn-header" style="padding: 0.75rem; font-size: 0.8125rem; justify-content: center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              <span>Print Inventory Report</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts (Zero NPM dependencies) -->
+    <script src="data/inventory.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
